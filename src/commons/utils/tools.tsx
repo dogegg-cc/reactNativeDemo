@@ -6,18 +6,42 @@ export class tools {
   static filterDuplicate<T>(
     arrayA: T[],
     arrayB: T[],
-    compareFn: (itemA: T, itemB: T) => boolean,
+    compareFn: (item1: T, item2: T) => boolean,
   ): T[] {
-    // 如果 A 数组为空，直接返回 B 数组的副本
+    // 如果 A 数组为空，只需要对 B 数组进行自去重
     if (arrayA.length === 0) {
-      return [...arrayB];
+      return this.deduplicateArray(arrayB, compareFn);
     }
 
-    // 遍历 B 数组，过滤掉与 A 数组中任何一项匹配的元素
-    return arrayB.filter(itemB => {
+    // 1. 先对 B 数组进行自去重
+    const deduplicatedB = this.deduplicateArray(arrayB, compareFn);
+
+    // 2. 然后从去重后的 B 数组中，移除与 A 数组重复的元素
+    return deduplicatedB.filter(itemB => {
       // 检查 B 中的当前项是否与 A 中的任何一项匹配
       // 如果 findIndex 返回 -1，说明没有找到匹配项，itemB 会被保留
       return arrayA.findIndex(itemA => compareFn(itemA, itemB)) === -1;
+    });
+  }
+
+  /**
+   * 辅助函数：对单个数组进行自去重
+   * @param array - 需要去重的数组
+   * @param compareFn - 比较函数，用于判断两个元素是否为“相同”
+   * @returns 返回一个新数组，包含原数组中不重复的元素
+   */
+  static deduplicateArray<T>(
+    array: T[],
+    compareFn: (item1: T, item2: T) => boolean,
+  ): T[] {
+    return array.filter((currentItem, index, arr) => {
+      // 检查当前项是否在它之前的元素中出现过
+      // 如果 indexOf 找到的索引是当前索引，说明是第一次出现
+      // 为了使用我们自定义的 compareFn，我们需要手动实现类似 indexOf 的逻辑
+      const firstIndex = arr.findIndex(existingItem =>
+        compareFn(currentItem, existingItem),
+      );
+      return firstIndex === index;
     });
   }
 
