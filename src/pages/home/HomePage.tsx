@@ -81,12 +81,13 @@ export default function HomePage() {
           }
         }
         animationEnabled = {false}
+        style = {styles.tabViewStyle}
       />
     )
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       {navHeaderView()}
       {channelList.length > 0 && channelTab()}
     </SafeAreaView>
@@ -130,5 +131,8 @@ const styles = StyleSheet.create({
   labelStyle: {
     fontSize: 14,
     fontWeight: 'medium'
+  },
+  tabViewStyle: {
+    flex: 1
   }
 });
