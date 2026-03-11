@@ -13,6 +13,8 @@ import type { ChannelRoute, NewsModel, ImageModel } from './models/model';
 import { http } from '../../commons/utils/httpClient';
 import { tools } from '../../commons/utils/tools';
 import { NewsItemCell, SwiperHeader } from './components/HomeNewsCells';
+import { NewsListSkeleton } from './components/Skeleton';
+
 
 interface NewsListViewProps {
   channel: ChannelRoute;
@@ -89,6 +91,7 @@ function NewsListView({ channel }: NewsListViewProps) {
 
   // 下拉刷新
   const refreshData = useCallback(async () => {
+    setIsRefreshing(true);
     await Promise.all([loadNewsList(true), loadSwiperData()]);
   }, [loadNewsList, loadSwiperData]);
 
@@ -103,7 +106,6 @@ function NewsListView({ channel }: NewsListViewProps) {
   }, [refreshData]);
 
   const onRefresh = () => {
-    setIsRefreshing(true);
     refreshData();
   };
 
@@ -132,8 +134,13 @@ function NewsListView({ channel }: NewsListViewProps) {
     );
   };
 
+  if (dataList.length === 0 && isRefreshing) {
+    return <NewsListSkeleton />;
+  }
+
   return (
     <View style={styles.container}>
+
       <FlatList
         data={dataList}
         renderItem={renderItem}
