@@ -1,4 +1,7 @@
 # rnNewsDemo
+<img width="586" height="617" alt="image" src="https://github.com/user-attachments/assets/a59ab36d-7a49-4670-b9f5-334905868744" />
+<img width="586" height="617" alt="image" src="https://github.com/user-attachments/assets/d740013d-8733-4ade-b060-577fc856e865" />
+
 
 一个基于 **React Native** 和 **TypeScript** 开发的高颜值、高性能新闻资讯类移动端示例项目。
 
