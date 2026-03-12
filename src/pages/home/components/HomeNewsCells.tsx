@@ -10,6 +10,8 @@ import Swiper from 'react-native-swiper';
 import LinearGradient from 'react-native-linear-gradient';
 import type { NewsModel } from '../models/model';
 import LazyImage from '../../../commons/utils/components/LazyImage';
+import { useNavigation } from '@react-navigation/native';
+
 import { tools } from '../../../commons/utils/tools';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -39,20 +41,21 @@ const NewsMeta: React.FC<NewsMetaProps> = ({ item, isSwiper = false }) => {
   );
 };
 
+
 // 1: 大图模式
-const LargeImageCell: React.FC<{ item: NewsModel }> = ({ item }) => (
-  <View style={styles.card}>
+const LargeImageCell: React.FC<{ item: NewsModel; onPress: (item: NewsModel) => void }> = ({ item, onPress }) => (
+  <TouchableOpacity activeOpacity={0.9} style={styles.card} onPress={() => onPress(item)}>
     <LazyImage source={item.middle_image?.url} style={styles.largeImage} />
     <Text style={styles.title} numberOfLines={2}>
       {item.title}
     </Text>
     <NewsMeta item={item} />
-  </View>
+  </TouchableOpacity>
 );
 
 // 2: 三图模式
-const ThreeImagesCell: React.FC<{ item: NewsModel }> = ({ item }) => (
-  <View style={styles.card}>
+const ThreeImagesCell: React.FC<{ item: NewsModel; onPress: (item: NewsModel) => void }> = ({ item, onPress }) => (
+  <TouchableOpacity activeOpacity={0.9} style={styles.card} onPress={() => onPress(item)}>
     <Text style={styles.title} numberOfLines={2}>
       {item.title}
     </Text>
@@ -62,12 +65,12 @@ const ThreeImagesCell: React.FC<{ item: NewsModel }> = ({ item }) => (
       ))}
     </View>
     <NewsMeta item={item} />
-  </View>
+  </TouchableOpacity>
 );
 
 // 3: 右小图模式
-const RightSmallImageCell: React.FC<{ item: NewsModel }> = ({ item }) => (
-  <View style={[styles.card, styles.rowCard]}>
+const RightSmallImageCell: React.FC<{ item: NewsModel; onPress: (item: NewsModel) => void }> = ({ item, onPress }) => (
+  <TouchableOpacity activeOpacity={0.9} style={[styles.card, styles.rowCard]} onPress={() => onPress(item)}>
     <View style={styles.textContainer}>
       <Text style={styles.title} numberOfLines={2}>
         {item.title}
@@ -75,12 +78,12 @@ const RightSmallImageCell: React.FC<{ item: NewsModel }> = ({ item }) => (
       <NewsMeta item={item} />
     </View>
     <LazyImage source={item.middle_image?.url} style={styles.rightSmallImage} />
-  </View>
+  </TouchableOpacity>
 );
 
 // 0: 无图模式
-const NoImageCell: React.FC<{ item: NewsModel }> = ({ item }) => (
-  <View style={styles.card}>
+const NoImageCell: React.FC<{ item: NewsModel; onPress: (item: NewsModel) => void }> = ({ item, onPress }) => (
+  <TouchableOpacity activeOpacity={0.9} style={styles.card} onPress={() => onPress(item)}>
     <Text style={styles.title} numberOfLines={2}>
       {item.title}
     </Text>
@@ -90,79 +93,87 @@ const NoImageCell: React.FC<{ item: NewsModel }> = ({ item }) => (
       </Text>
     )}
     <NewsMeta item={item} />
-  </View>
+  </TouchableOpacity>
 );
 
-export const NewsItemCell: React.FC<{ item: NewsModel }> = React.memo(
-  ({ item }) => {
-    switch (item.cover_mode) {
-      case 1:
-        return <LargeImageCell item={item} />;
-      case 2:
-        return <ThreeImagesCell item={item} />;
-      case 3:
-        return <RightSmallImageCell item={item} />;
-      default:
-        return <NoImageCell item={item} />;
-    }
-  },
-);
+export const NewsItemCell: React.FC<{ item: NewsModel }> = React.memo(({ item }) => {
+  const navigation = useNavigation<any>();
+  const onPress = (news: any) => {
+    navigation.navigate('Web', { url: news.article_url || '', title: news.title });
+  };
+
+
+  switch (item.cover_mode) {
+    case 1:
+      return <LargeImageCell item={item} onPress={onPress} />;
+    case 2:
+      return <ThreeImagesCell item={item} onPress={onPress} />;
+    case 3:
+      return <RightSmallImageCell item={item} onPress={onPress} />;
+    default:
+      return <NoImageCell item={item} onPress={onPress} />;
+  }
+});
 
 interface SwiperHeaderProps {
   data: NewsModel[];
 }
 
-export const SwiperHeader: React.FC<SwiperHeaderProps> = React.memo(
-  ({ data }) => {
-    if (data.length === 0) return null;
+export const SwiperHeader: React.FC<SwiperHeaderProps> = React.memo(({ data }) => {
+  const navigation = useNavigation<any>();
+  if (data.length === 0) return null;
 
-    return (
-      <View style={styles.swiperContainer}>
-        <Swiper
-          autoplay
-          height={SWIPER_HEIGHT}
-          dotColor="rgba(255,255,255,0.4)"
-          activeDotColor="#FFFFFF"
-          dotStyle={styles.swiperDotStyle}
-          activeDotStyle={styles.swiperDotStyle}
-          paginationStyle={styles.paginationStyle}
-        >
-          {data.map(item => (
-            <TouchableOpacity
-              key={item.item_id}
-              activeOpacity={0.9}
-              style={styles.swiperSlide}
-              onPress={() => {
-                /* 预留跳转详情页逻辑 */
-              }}
-            >
-              <LazyImage
-                source={item.middle_image?.url}
-                style={styles.swiperImage}
-              />
-              <LinearGradient
-                colors={[
-                  'rgba(0,0,0,0.8)',
-                  'rgba(0,0,0,0.1)',
-                  'rgba(0,0,0,0.1)',
-                  'rgba(0,0,0,0.8)',
-                ]}
-                locations={[0.0, 0.4, 0.6, 1.0]}
-                style={StyleSheet.absoluteFill}
-              />
-              <View style={styles.swiperTitleContainer}>
-                <Text style={styles.swiperTitle} numberOfLines={2}>
-                  {item.title}
-                </Text>
-                <NewsMeta item={item} isSwiper />
-              </View>
-            </TouchableOpacity>
-          ))}
-        </Swiper>
-      </View>
-    );
-  },
-);
+  return (
+    <View style={styles.swiperContainer}>
+      <Swiper
+        autoplay
+        height={SWIPER_HEIGHT}
+        dotColor="rgba(255,255,255,0.4)"
+        activeDotColor="#FFFFFF"
+        dotStyle={styles.swiperDotStyle}
+        activeDotStyle={styles.swiperDotStyle}
+        paginationStyle={styles.paginationStyle}
+      >
+        {data.map(item => (
+          <TouchableOpacity
+            key={item.item_id}
+            activeOpacity={0.9}
+            style={styles.swiperSlide}
+            onPress={() => {
+                navigation.navigate('Web', {
+                  url:
+                    (item as any).article_url ||
+                    (item as any).display_url ||
+                    '',
+                  title: item.title,
+                });
+
+            }}
+          >
+            <LazyImage source={item.middle_image?.url} style={styles.swiperImage} />
+            <LinearGradient
+              colors={[
+                'rgba(0,0,0,0.8)',
+                'rgba(0,0,0,0.1)',
+                'rgba(0,0,0,0.1)',
+                'rgba(0,0,0,0.8)',
+              ]}
+              locations={[0.0, 0.4, 0.6, 1.0]}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={styles.swiperTitleContainer}>
+              <Text style={styles.swiperTitle} numberOfLines={2}>
+                {item.title}
+              </Text>
+              <NewsMeta item={item} isSwiper />
+            </View>
+          </TouchableOpacity>
+        ))}
+      </Swiper>
+    </View>
+  );
+});
+
 
 const styles = StyleSheet.create({
   card: {

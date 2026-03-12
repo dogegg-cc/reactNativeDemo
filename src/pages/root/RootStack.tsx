@@ -5,7 +5,9 @@ import HomePage from '../home/HomePage';
 import DemoPage from '../demo/DemoPage';
 import ToolPage from '../tool/ToolPage';
 import MinePage from '../mine/MinePage';
+import WebPage from '../web/WebPage';
 import { Image, StyleSheet } from 'react-native';
+
 
 
 // 这里的图片路径请根据你项目的实际存放位置修改
@@ -72,6 +74,12 @@ const RootStack = createNativeStackNavigator({
       screen: TabNavigator,
       options: {
         headerShown: false,
+      },
+    },
+    Web: {
+      screen: WebPage,
+      options: {
+        title: '详情',
       },
     },
   },
